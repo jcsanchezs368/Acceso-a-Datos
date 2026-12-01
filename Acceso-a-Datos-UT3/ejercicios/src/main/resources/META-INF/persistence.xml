@@ -4,7 +4,7 @@
     xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence 
         https://jakarta.ee/xml/ns/persistence/persistence_3_2.xsd" 
     version="3.2"> 
-    <persistence-unit name="gamergy" transaction-type="RESOURCE_LOCAL"> 
+    <persistence-unit name="ejercicio1" transaction-type="RESOURCE_LOCAL"> 
         <class>ut3.ejercicios.ejercicio1.entidades.Videojuego</class>
         <class>ut3.ejercicios.ejercicio1.entidades.Torneo</class>
         <class>ut3.ejercicios.ejercicio1.entidades.Jugador</class>
@@ -23,10 +23,11 @@
         </properties> 
     </persistence-unit>
 
-        <persistence-unit name="inmobiliaria" transaction-type="RESOURCE_LOCAL"> 
-        <class>ut3.ejercicios.ejercicio2.entidades.</class>
-        <class>ut3.ejercicios.ejercicio2.entidades.</class>
-        <class>ut3.ejercicios.ejercicio2.entidades.</class>
+        <persistence-unit name="ejercicio2" transaction-type="RESOURCE_LOCAL"> 
+        <class>ut3.ejercicios.ejercicio2.entidades.Caracteristica</class>
+        <class>ut3.ejercicios.ejercicio2.entidades.FichaCatastral</class>
+        <class>ut3.ejercicios.ejercicio2.entidades.Propietario</class>
+        <class>ut3.ejercicios.ejercicio2.entidades.Vivienda</class>
         <exclude-unlisted-classes>true</exclude-unlisted-classes> 
         <properties> 
 

@@ -2,7 +2,6 @@ package ut3.ejercicios.ejercicio1.scripts;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.Year;
 import java.util.List;
 import java.util.Scanner;
 import java.util.UUID;
@@ -24,7 +23,7 @@ public class GestorGamergy {
     public static void main(String[] args) {
 
         Scanner scanner = null;
-        try (EntityManagerFactory emf = Persistence.createEntityManagerFactory("gamergy")) {
+        try (EntityManagerFactory emf = Persistence.createEntityManagerFactory("ejercicio1")) {
             // a. Insertar un videojuego
             Videojuego videojuego = insertarVideojuego(emf, "Minecraft", LocalDate.of(2015, 1, 1), true, Float.valueOf("8.75"), "aventura");
             System.out.println(videojuego);
@@ -79,7 +78,7 @@ public class GestorGamergy {
             }
 
             // m. Consultar la recaudación de todos los torneos de un año concreto
-            List<RecaudacionTorneoDto> recaudacionTorneo = consultarRecaudacionTorneoPorAnyo(emf, Year.of(2026));
+            List<RecaudacionTorneoDto> recaudacionTorneo = consultarRecaudacionTorneoPorAnyo(emf, 2026);
             if(recaudacionTorneo != null){
                 System.out.println(recaudacionTorneo);
             }
@@ -153,6 +152,8 @@ public class GestorGamergy {
             Videojuego videojuego = em.find(Videojuego.class, videojuegoId);
 
             if(jugador == null || videojuego == null){
+                System.err.println("No existe el jugador o el videojuego");
+                tx.rollback();
                 return null;
             }
 
@@ -160,8 +161,8 @@ public class GestorGamergy {
             jugador.getTorneos().add(torneo);
             torneo.setVideojuego(videojuego);
             em.persist(torneo);
-
             tx.commit();
+            return torneo;
         } catch (Exception e) {
             if(tx != null && tx.isActive()){
                 tx.rollback();
@@ -174,10 +175,20 @@ public class GestorGamergy {
         return null;
     }
 
-    public static Jugador consultarJugadorPorCodigo(EntityManagerFactory emf, UUID codigo ) {
-        EntityManager em = emf.createEntityManager();
-        return em.find(Jugador.class, codigo);
+    public static Jugador consultarJugadorPorCodigo(EntityManagerFactory emf, UUID codigo) {
+        try(EntityManager em = emf.createEntityManager()) {
+
+        Jugador jugador = em.find(Jugador.class, codigo);
+
+        if(jugador == null) {
+            System.out.println("No existe el jugador");
+        } else {
+            System.out.println(jugador);
+        }
+
+        return jugador;
     }
+}
 
     public static void actualizarDatosTorneo(EntityManagerFactory emf, int id, String nombre, LocalDate fechaCelebracion, int plazas, boolean inscripcionAbierta, BigDecimal importeInscripcion) {
         EntityManager em = null;
@@ -190,6 +201,7 @@ public class GestorGamergy {
             
             if(torneo == null){
                 System.err.println("El torneo no existe");
+                tx.rollback();
                 return;
             }
             torneo.setNombre(nombre);
@@ -221,6 +233,7 @@ public class GestorGamergy {
             
             if(torneo == null){
                 System.err.println("El torneo no existe");
+                tx.rollback();
                 return;
             }
 
@@ -240,7 +253,11 @@ public class GestorGamergy {
 
     public static List<Videojuego> consultarVideojuegosPorTitulo(EntityManagerFactory emf, String texto) {
         try(EntityManager em = emf.createEntityManager()){
-            TypedQuery<Videojuego> consulta = em.createQuery("SELECT v FROM Videojuego v WHERE LOWER(v.titulo) LIKE LOWER(:texto)", Videojuego.class).setParameter("texto", "%" + texto + "%");
+            TypedQuery<Videojuego> consulta = em.createQuery("""
+                SELECT v FROM Videojuego v 
+                WHERE LOWER(v.titulo) LIKE LOWER(:texto) 
+                ORDER BY v.titulo ASC
+                """, Videojuego.class).setParameter("texto", "%" + texto + "%");
             List<Videojuego> videojuegos = consulta.getResultList();
             return videojuegos;
         }catch(Exception e){
@@ -251,7 +268,11 @@ public class GestorGamergy {
     
     public static List<Jugador> consultarJugadoresEntreFechas(EntityManagerFactory emf, LocalDate fechaDesde, LocalDate fechaHasta) {
         try(EntityManager em = emf.createEntityManager()){
-            return em.createQuery("SELECT j FROM Jugador j WHERE j.fechaNacimiento BETWEEN :fechaDesde AND :fechaHasta", Jugador.class).setParameter("fechaDesde", fechaDesde).setParameter("fechaHasta", fechaHasta).getResultList();
+            return em.createQuery("""
+                SELECT j FROM Jugador j 
+                WHERE j.fechaNacimiento BETWEEN :fechaDesde AND :fechaHasta 
+                ORDER BY j.fechaNacimiento ASC, j.alias ASC 
+                """, Jugador.class).setParameter("fechaDesde", fechaDesde).setParameter("fechaHasta", fechaHasta).getResultList();
         }catch(Exception e){
             e.printStackTrace();
             return null;
@@ -260,7 +281,7 @@ public class GestorGamergy {
 
     public static List<Videojuego> consultarVideojuegosSinValoracion(EntityManagerFactory emf) {
         try(EntityManager em = emf.createEntityManager()){
-            return em.createQuery("SELECT v FROM Videojuego v WHERE v.valoracionMedia IS NULL", Videojuego.class).getResultList();
+            return em.createQuery("SELECT v FROM Videojuego v WHERE v.valoracionMedia IS NULL ORDER BY v.titulo ASC", Videojuego.class).getResultList();
         }catch(Exception e){
             e.printStackTrace();
             return null;
@@ -278,7 +299,7 @@ public class GestorGamergy {
 
     public static List<ContactoJugadorDto> consultarAliasYTelefono(EntityManagerFactory emf) {
         try(EntityManager em = emf.createEntityManager()){
-            return em.createQuery("SELECT NEW es.ercilla.ejercicios.ejercicio1.dtos.ContactoJugadorDto(j.alias, j.telefono) FROM Jugador j", ContactoJugadorDto.class).getResultList();
+            return em.createQuery("SELECT NEW ut3.ejercicios.ejercicio1.dtos.ContactoJugadorDto(j.alias, j.telefono) FROM Jugador j ORDER BY j.alias ASC", ContactoJugadorDto.class).getResultList();
         }catch(Exception e){
             e.printStackTrace();
             return null;
@@ -287,19 +308,33 @@ public class GestorGamergy {
 
     public static List<ValoracionMediaGeneroDto> consultarValoracionMediaPorGenero(EntityManagerFactory emf) {
         try(EntityManager em = emf.createEntityManager()){
-            return em.createQuery("SELECT NEW es.ercilla.ejercicios.ejercicio1.dtos.ValoracionMediaGeneroDto(v.genero, AVG(v.valoracionMedia)) FROM Videojuego v GROUP BY v.genero", ValoracionMediaGeneroDto.class).getResultList();
+            return em.createQuery("SELECT NEW ut3.ejercicios.ejercicio1.dtos.ValoracionMediaGeneroDto(v.genero, AVG(v.valoracionMedia)) FROM Videojuego v GROUP BY v.genero ORDER BY v.genero ASC", ValoracionMediaGeneroDto.class).getResultList();
         }catch(Exception e){
             e.printStackTrace();
             return null;
         }
     }
 
-    public static List<RecaudacionTorneoDto> consultarRecaudacionTorneoPorAnyo(EntityManagerFactory emf, Year anio) {
+    public static List<RecaudacionTorneoDto> consultarRecaudacionTorneoPorAnyo(EntityManagerFactory emf, int anio) {
         try(EntityManager em = emf.createEntityManager()){
-            return em.createQuery("SELECT NEW es.ercilla.ejercicios.ejercicio1.dtos.RecaudacionTorneoDto(t.nombre, count(j), t.importeInscripcion * count(j)) FROM Torneo t LEFT JOIN t.jugadores j WHERE YEAR(t.fechaCelebracion) = :anio GROUP BY t.id, t.nombre, t.importeInscripcion", RecaudacionTorneoDto.class).setParameter("anio", anio).getResultList();
+            return em.createQuery("""
+                SELECT NEW ut3.ejercicios.ejercicio1.dtos.RecaudacionTorneoDto(
+                    t.nombre,
+                    COUNT(j),
+                    t.importeInscripcion * COUNT(j)
+                )
+                FROM Torneo t
+                LEFT JOIN t.jugadores j
+                WHERE YEAR(t.fechaCelebracion) = :anio
+                GROUP BY t.id, t.nombre, t.importeInscripcion
+                ORDER BY t.importeInscripcion * COUNT(j) DESC
+                """, RecaudacionTorneoDto.class)
+                .setParameter("anio", anio)
+                .getResultList();
+
         }catch(Exception e){
-            e.printStackTrace();
-            return null;
+                e.printStackTrace();
+                return null;
         }
     }
 }
