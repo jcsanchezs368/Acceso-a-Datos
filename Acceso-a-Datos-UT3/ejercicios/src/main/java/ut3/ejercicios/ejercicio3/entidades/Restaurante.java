@@ -4,17 +4,29 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-import jakarta.persistence.*;
+import jakarta.persistence.CheckConstraint;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
 
 
-@Entity
-@Table(name = "RESTAURANTE", schema = "gastro")
+
+
+@Entity 
+@Table (name = "RESTAURANTE",
+    schema = "GASTRO",
+    check = @CheckConstraint (constraint = "TELEFONO IS NULL OR TELEFONO ~ '^[0-9]{9}$'", name = "chk_telefono_nulo_o_completo")
+)
 
 public class Restaurante {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "ID")
+    @Id 
+    @GeneratedValue (strategy = GenerationType.IDENTITY)
+    @Column (name = "ID")
     private Integer id;
 
     @Column(name = "NOMBRE", length = 100, nullable = false)

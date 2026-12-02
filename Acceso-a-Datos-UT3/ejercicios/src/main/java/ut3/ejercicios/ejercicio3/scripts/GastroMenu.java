@@ -303,7 +303,7 @@ public class GastroMenu {
     public static void borrarPasoYRenumerarReceta4(EntityManager em, Scanner teclado) {
 
         System.out.print("Introduce el ID del plato: ");
-        Integer idPlato = Integer.parseInt(teclado.nextLine().trim());
+        Integer idPlato = Integer.parseInt(teclado.nextLine());
 
         Plato plato = em.find(Plato.class, idPlato);
 
@@ -327,14 +327,11 @@ public class GastroMenu {
         System.out.println("\nPASOS DE LA RECETA");
 
         for (PasoReceta paso : pasos) {
-            System.out.println(
-                    "Paso " + paso.getNumPaso()
-                    + ": " + paso.getDescripcion()
-            );
+            System.out.println("Paso " + paso.getNumPaso() + ": " + paso.getDescripcion());
         }
 
         System.out.print("\nIntroduce el número del paso que deseas borrar: ");
-        Integer numeroPaso = Integer.parseInt(teclado.nextLine().trim());
+        Integer numeroPaso = Integer.parseInt(teclado.nextLine());
 
         PasoReceta pasoEliminar = null;
 
@@ -354,38 +351,33 @@ public class GastroMenu {
 
         try {
 
+            plato.getPasos().remove(pasoEliminar);
+
             if (pasoEliminar.getIngrediente() != null) {
                 pasoEliminar.getIngrediente().getPasos().remove(pasoEliminar);
             }
 
-            plato.getPasos().remove(pasoEliminar);
-
             em.remove(pasoEliminar);
+
+            int numeroTemporal = -1;
+
+            for (PasoReceta paso : pasos) {
+                if (paso != pasoEliminar) {
+                    paso.setNumPaso(numeroTemporal);
+                    numeroTemporal--;
+                }
+            }
 
             em.flush();
 
             int numero = 1;
 
             for (PasoReceta paso : pasos) {
-
-                if (paso != pasoEliminar) {
-                    paso.setNumPaso(-numero);
-                    numero++;
-                }
-            }
-
-            em.flush();
-
-            numero = 1;
-
-            for (PasoReceta paso : pasos) {
-
                 if (paso != pasoEliminar) {
                     paso.setNumPaso(numero);
                     numero++;
                 }
             }
-
             em.getTransaction().commit();
 
             System.out.println("Paso eliminado y receta renumerada correctamente.");

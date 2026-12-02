@@ -3,10 +3,15 @@ package ut3.ejercicios.ejercicio3.entidades;
 import java.util.ArrayList;
 import java.util.List;
 
-import jakarta.persistence.*;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "INGREDIENTE", schema = "gastro")
+@Table(name = "INGREDIENTE", schema = "GASTRO")
 public class Ingrediente {
 
     @Id
