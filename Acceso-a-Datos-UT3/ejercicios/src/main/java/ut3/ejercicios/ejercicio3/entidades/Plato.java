@@ -4,15 +4,25 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
-import jakarta.persistence.*;
+import jakarta.persistence.CheckConstraint;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
+import jakarta.persistence.Table;
 
 
 @Entity
 @Table(
     name = "PLATO",
-    schema = "gastro",
+    schema = "GASTRO",
     check = {
-        @CheckConstraint (constraint = "disponible = TRUE AND precio IS NULL", name = "chk_disponible_precio" ),
+        @CheckConstraint (constraint = "DISPONIBLE = FALSE OR (DISPONIBLE = TRUE AND PRECIO IS NOT NULL)", name = "chk_disponible_precio" ),
         @CheckConstraint (constraint = "calorias IS NULL OR calorias BETWEEN 1 AND 3000", name = "chk_rango_calorias")
     }
 )
@@ -37,7 +47,7 @@ public class Plato {
     private Boolean disponible;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "RESTAURANTE_ID", nullable = false)
+    @JoinColumn (name = "RESTAURANTE_ID", nullable = false)
     private Restaurante restaurante;
 
     @OneToMany(mappedBy = "plato")

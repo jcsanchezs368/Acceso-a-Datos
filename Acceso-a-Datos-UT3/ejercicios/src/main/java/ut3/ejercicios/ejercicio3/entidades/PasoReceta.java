@@ -2,19 +2,26 @@ package ut3.ejercicios.ejercicio3.entidades;
 
 import java.util.UUID;
 
-import jakarta.persistence.*;
+import jakarta.persistence.CheckConstraint;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
 
 @Entity
 @Table(
     name = "PASO_RECETA",
-    schema = "gastro",
-    uniqueConstraints = {
-        @UniqueConstraint(
-            name = "UK_PASO_PLATO_NUMERO",
+    schema = "GASTRO",
+    check = @CheckConstraint (constraint = "TRIM(DESCRIPCION) <> ''", name = "chk_descripcion_vacia" ),
+    uniqueConstraints = @UniqueConstraint(
             columnNames = {"PLATO_ID", "NUM_PASO"}
-        )
-    }
+    )
 )
 
 public class PasoReceta {
@@ -33,8 +40,8 @@ public class PasoReceta {
     @Column(name = "NUM_PASO", nullable = false)
     private Integer numPaso;
 
-    @ManyToOne
-    @JoinColumn(name = "PLATO_ID", nullable = false)
+    @ManyToOne 
+    @JoinColumn (name = "PLATO_ID", nullable = false)
     private Plato plato;
 
     @ManyToOne
