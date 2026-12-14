@@ -19,6 +19,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.ArrayList;
+import java.util.Calendar;
+
 import org.bson.Document;
 import org.bson.types.ObjectId;
 import java.util.Date;
@@ -291,8 +293,7 @@ public class EjemploTienda {
    * @return hasta tres productos ordenados de mayor a menor precio
    */
   public static List<Producto> buscarTresProductosMasCaros13(MongoCollection<Producto> productos) {
-    // TODO
-    return null;
+    return productos.find().sort(descending("precio")).limit(3).into(new ArrayList<Producto>());
   }
 
   /**
@@ -317,8 +318,7 @@ public class EjemploTienda {
    * @return número total de productos
    */
   public static long contarProductos9(MongoCollection<Producto> productos) {
-    // TODO
-    return 0;
+    return productos.countDocuments();
   }
 
   /**
@@ -329,8 +329,7 @@ public class EjemploTienda {
    * @return número de productos con stock positivo
    */
   public static long contarConStock14(MongoCollection<Producto> productos) {
-    // TODO
-    return 0;
+    return productos.countDocuments(gt("stock", 0));
   }
 
   /**
@@ -342,10 +341,26 @@ public class EjemploTienda {
    * @param incremento unidades que se suman al stock
    * @return número de productos modificados
    */
+
+  //operador inc() incrementa el valor actual con un valor pasado de parámetro
   public static long incrementarStockProducto15(MongoCollection<Producto> productos,
       ObjectId id, int incremento) {
-    // TODO
-    return 0;
+    return productos.updateOne(eq("_id", id), inc("stock", incremento)).getModifiedCount();
+  }
+
+  /**
+   * Añade una etiqueta mediante addToSet solo si todavía no está en el array.
+   * No elimina duplicados que ya existieran.
+   *
+   * @param productos colección tipada de productos
+   * @param id        identificador del producto
+   * @param etiqueta  etiqueta que se quiere añadir
+   * @return número de productos modificados; cero si no existe el producto o ya
+   *         contiene la etiqueta
+   */
+  public static long anadirNuevaEtiquetaProducto16(MongoCollection<Producto> productos,
+      ObjectId id, String etiqueta) {
+    return productos.updateOne(eq("_id", id), addToSet("etiquetas", etiqueta)).getModifiedCount();
   }
 
   /**
@@ -361,8 +376,20 @@ public class EjemploTienda {
    */
   public static long cambiarNombrePrecioProducto17(MongoCollection<Producto> productos,
       ObjectId id, String nombre, BigDecimal precio) {
-    // TODO
-    return 0;
+    return productos.updateOne(eq("_id", id), combine(set("nombre", nombre), set("precio", precio))).getModifiedCount();
+  }
+
+  /**
+   * Asigna el estado recibido al pedido identificado mediante updateOne y set.
+   *
+   * @param pedidos colección tipada de pedidos
+   * @param id      identificador del documento sobre el que se opera
+   * @param estado  nuevo estado del pedido
+   * @return número de documentos modificados
+   */
+  public static long cambiarEstadoPedido18(MongoCollection<Pedido> pedidos,
+      ObjectId id, String estado) {
+    return pedidos.updateOne(eq("_id", id), set("estado", estado)).getModifiedCount();
   }
 
   /**
@@ -374,8 +401,7 @@ public class EjemploTienda {
    * @return número de documentos modificados
    */
   public static long desactivarProductosPorCategoria19(MongoCollection<Producto> productos, String categoria) {
-    // TODO
-    return 0;
+    return productos.updateMany(eq("categoria", categoria), set("activo", false)).getModifiedCount();
   }
 
   /**
@@ -387,24 +413,7 @@ public class EjemploTienda {
    * @return número de documentos modificados
    */
   public static long quitarPaisFabricante20(MongoCollection<Producto> productos, ObjectId id) {
-    // TODO
-    return 0;
-  }
-
-  /**
-   * Añade una etiqueta mediante addToSet solo si todavía no está en el array.
-   * No elimina duplicados que ya existieran.
-   *
-   * @param productos colección tipada de productos
-   * @param id        identificador del producto
-   * @param etiqueta  etiqueta que se quiere añadir
-   * @return número de productos modificados; cero si no existe el producto o ya
-   *         contiene la etiqueta
-   */
-  public static long anadirNuevaEtiquetaProducto16(MongoCollection<Producto> productos,
-      ObjectId id, String etiqueta) {
-    // TODO
-    return 0;
+    return productos.updateOne(eq("_id", id), unset("fabricante.pais")).getModifiedCount();
   }
 
   /**
@@ -418,10 +427,9 @@ public class EjemploTienda {
    */
   public static long agregarEtiqueta21(MongoCollection<Producto> productos,
       ObjectId id, String etiqueta) {
-    // TODO
-    return 0;
+    return productos.updateOne(eq("_id", id), push("etiqueta", etiqueta)).getModifiedCount();
   }
-
+  // addToSet != push, addToSet evita meter valores repetidos
   /**
    * Elimina del array todas las apariciones de la etiqueta recibida mediante
    * pull.
@@ -433,22 +441,7 @@ public class EjemploTienda {
    */
   public static long retirarEtiqueta21(MongoCollection<Producto> productos,
       ObjectId id, String etiqueta) {
-    // TODO
-    return 0;
-  }
-
-  /**
-   * Asigna el estado recibido al pedido identificado mediante updateOne y set.
-   *
-   * @param pedidos colección tipada de pedidos
-   * @param id      identificador del documento sobre el que se opera
-   * @param estado  nuevo estado del pedido
-   * @return número de documentos modificados
-   */
-  public static long cambiarEstadoPedido18(MongoCollection<Pedido> pedidos,
-      ObjectId id, String estado) {
-    // TODO
-    return 0;
+    return productos.updateOne(eq("_id", id), pull("etiqueta", etiqueta)).getModifiedCount();
   }
 
   /**
@@ -458,8 +451,7 @@ public class EjemploTienda {
    * @return número de productos eliminados
    */
   public static long borrarAgotadosInactivos22(MongoCollection<Producto> productos) {
-    // TODO
-    return 0;
+    return productos.deleteMany(and(eq("stock", 0), eq("activo",false))).getDeletedCount();
   }
 
 }
